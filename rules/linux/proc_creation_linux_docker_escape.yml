@@ -1,0 +1,35 @@
+title: Docker Container Escape Techniques
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000011
+status: test
+description: Detects common Docker container escape techniques including privileged container abuse and cgroup breakouts
+references:
+  - https://attack.mitre.org/techniques/T1611/
+  - https://book.hacktricks.xyz/linux-hardening/privilege-escalation/docker-security/docker-breakout-privilege-escalation
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.privilege_escalation
+  - attack.t1611
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  cgroup_escape:
+    CommandLine|contains:
+      - '/release_agent'
+      - 'notify_on_release'
+      - 'cgroup/release_agent'
+  docker_socket:
+    CommandLine|contains:
+      - '/var/run/docker.sock'
+      - 'docker run --privileged'
+      - 'docker run -v /:/host'
+  nsenter_escape:
+    Image|endswith: '/nsenter'
+    CommandLine|contains:
+      - '--target 1'
+      - '-t 1'
+  condition: cgroup_escape or docker_socket or nsenter_escape
+falsepositives:
+  - Docker administration and debugging
+level: high

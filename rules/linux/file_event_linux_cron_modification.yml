@@ -1,0 +1,27 @@
+title: Cron Job Modification for Persistence
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000008
+status: test
+description: Detects modifications to cron directories and files which may indicate persistence establishment
+references:
+  - https://attack.mitre.org/techniques/T1053/003/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.persistence
+  - attack.t1053.003
+logsource:
+  product: linux
+  category: file_event
+detection:
+  cron_files:
+    TargetFilename|contains:
+      - '/etc/cron.d/'
+      - '/etc/cron.daily/'
+      - '/etc/cron.hourly/'
+      - '/etc/cron.weekly/'
+      - '/etc/crontab'
+      - '/var/spool/cron/'
+  condition: cron_files
+falsepositives:
+  - Legitimate cron job additions by administrators and package managers
+level: medium

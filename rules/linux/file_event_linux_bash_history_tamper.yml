@@ -1,0 +1,33 @@
+title: Bash History Tampering
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000007
+status: test
+description: Detects deletion or nullification of bash history files — common anti-forensic technique
+references:
+  - https://attack.mitre.org/techniques/T1070/003/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.defense_evasion
+  - attack.t1070.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  history_delete:
+    CommandLine|contains:
+      - 'rm ~/.bash_history'
+      - 'rm /root/.bash_history'
+      - 'rm /home/'
+    CommandLine|endswith:
+      - '.bash_history'
+  history_nullify:
+    CommandLine|contains:
+      - 'cat /dev/null > ~/.bash_history'
+      - '> ~/.bash_history'
+      - 'HISTFILE=/dev/null'
+      - 'HISTSIZE=0'
+      - 'unset HISTFILE'
+  condition: history_delete or history_nullify
+falsepositives:
+  - Automated cleanup scripts
+level: medium

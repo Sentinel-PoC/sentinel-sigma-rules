@@ -1,0 +1,29 @@
+title: Nmap Network Scan Execution
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000010
+status: test
+description: Detects nmap execution which may indicate reconnaissance or lateral movement preparation
+references:
+  - https://attack.mitre.org/techniques/T1046/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.discovery
+  - attack.t1046
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '/nmap'
+    CommandLine|contains:
+      - '-sS'
+      - '-sV'
+      - '-sC'
+      - '-O '
+      - '--script'
+      - '-p-'
+      - '-A '
+  condition: selection
+falsepositives:
+  - Authorized network scanning and vulnerability assessment
+level: medium

@@ -1,0 +1,25 @@
+title: BITSAdmin Used for Malicious Download
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000029
+status: test
+description: Detects bitsadmin.exe being used to download files — common LOTL persistence and delivery technique
+references:
+  - https://attack.mitre.org/techniques/T1197/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.command_and_control
+  - attack.t1197
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\bitsadmin.exe'
+    CommandLine|contains:
+      - '/transfer'
+      - '/addfile'
+      - '/SetNotifyCmdLine'
+  condition: selection
+falsepositives:
+  - Legitimate BITS transfers by software update mechanisms
+level: medium

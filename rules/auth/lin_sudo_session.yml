@@ -1,0 +1,23 @@
+title: Sudo Session from Unusual User
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000035
+status: test
+description: Detects sudo sessions opened for commands from users outside expected admin list
+references:
+  - https://attack.mitre.org/techniques/T1548/003/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.003
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    CommandLine|contains:
+      - 'sudo:'
+      - 'session opened for user root'
+  condition: selection
+falsepositives:
+  - Legitimate sudo use by administrators
+level: low

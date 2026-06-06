@@ -1,0 +1,31 @@
+title: Web Shell Upload to Web Server
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000038
+status: test
+description: Detects file upload of web shells (.php, .aspx, .jsp, .cgi) to web server directories via HTTP
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.persistence
+  - attack.t1505.003
+logsource:
+  product: nginx
+  category: webserver
+detection:
+  selection:
+    cs-method: 'POST'
+    cs-uri-stem|endswith:
+      - '.php'
+      - '.phtml'
+      - '.php5'
+      - '.asp'
+      - '.aspx'
+      - '.jsp'
+      - '.jspx'
+      - '.cgi'
+    sc-status: 200
+  condition: selection
+falsepositives:
+  - Legitimate web application file uploads
+level: high

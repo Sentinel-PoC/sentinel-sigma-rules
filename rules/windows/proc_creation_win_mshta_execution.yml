@@ -1,0 +1,26 @@
+title: MSHTA Execution (Living Off The Land)
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000027
+status: test
+description: Detects mshta.exe execution — commonly abused to execute malicious scripts (LOTL)
+references:
+  - https://attack.mitre.org/techniques/T1218/005/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.defense_evasion
+  - attack.t1218.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\mshta.exe'
+    CommandLine|contains:
+      - 'http://'
+      - 'https://'
+      - 'vbscript:'
+      - 'javascript:'
+  condition: selection
+falsepositives:
+  - Legitimate MSHTA usage for help files
+level: high

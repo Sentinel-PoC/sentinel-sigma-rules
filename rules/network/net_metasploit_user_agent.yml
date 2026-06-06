@@ -1,0 +1,25 @@
+title: Metasploit/Cobalt Strike Default User Agent
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000041
+status: test
+description: Detects HTTP requests with default Metasploit or Cobalt Strike user agent strings
+references:
+  - https://attack.mitre.org/techniques/T1071.001/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+logsource:
+  product: nginx
+  category: webserver
+detection:
+  selection:
+    cs-user-agent|contains:
+      - 'Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; Trident/5.0; BOIE9;ENUS)'
+      - 'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.0; Trident/4.0)'
+      - 'Mozilla/5.0 (Windows NT 6.3; Trident/7.0; rv:11.0) like Gecko'
+      - 'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1; WOW64; Trident/4.0; SLCC2'
+  condition: selection
+falsepositives:
+  - Old browsers with these user agent strings
+level: high

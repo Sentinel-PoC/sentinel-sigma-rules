@@ -1,0 +1,26 @@
+title: Registry Run Key Persistence
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000030
+status: test
+description: Detects registry modification via reg.exe adding entries to Run keys for persistence
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\reg.exe'
+    CommandLine|contains:
+      - 'CurrentVersion\Run'
+      - 'CurrentVersion\RunOnce'
+      - 'Winlogon'
+      - 'Software\Microsoft\Windows NT\CurrentVersion\Run'
+  condition: selection
+falsepositives:
+  - Legitimate software installation adding startup entries
+level: medium

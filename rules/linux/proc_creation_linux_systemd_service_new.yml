@@ -1,0 +1,25 @@
+title: New Systemd Service Created for Persistence
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000042
+status: test
+description: Detects creation of new systemd service unit files — possible persistence mechanism
+references:
+  - https://attack.mitre.org/techniques/T1543/002/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.persistence
+  - attack.t1543.002
+logsource:
+  product: linux
+  category: file_event
+detection:
+  systemd_service:
+    TargetFilename|contains:
+      - '/etc/systemd/system/'
+      - '/lib/systemd/system/'
+      - '/usr/lib/systemd/system/'
+    TargetFilename|endswith: '.service'
+  condition: systemd_service
+falsepositives:
+  - Legitimate software installation creating systemd services
+level: low

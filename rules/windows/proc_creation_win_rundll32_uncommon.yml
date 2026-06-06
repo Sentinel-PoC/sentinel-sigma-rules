@@ -1,0 +1,28 @@
+title: Suspicious Rundll32 Execution
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000031
+status: test
+description: Detects suspicious rundll32.exe execution patterns used to run malicious DLLs or shellcode
+references:
+  - https://attack.mitre.org/techniques/T1218/011/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.defense_evasion
+  - attack.t1218.011
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\rundll32.exe'
+    CommandLine|contains:
+      - 'javascript:'
+      - 'vbscript:'
+      - 'http://'
+      - 'https://'
+      - '\AppData\Local\Temp'
+      - '\Users\Public'
+  condition: selection
+falsepositives:
+  - Legitimate DLL loading via rundll32
+level: high

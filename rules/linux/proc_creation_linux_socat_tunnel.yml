@@ -1,0 +1,28 @@
+title: Socat Used for Tunneling or Shell
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000013
+status: test
+description: Detects socat used to create tunnels or interactive shells — often used for C2 and data exfiltration
+references:
+  - https://gtfobins.github.io/gtfobins/socat/
+  - https://attack.mitre.org/techniques/T1572/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.command_and_control
+  - attack.t1572
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '/socat'
+    CommandLine|contains:
+      - 'EXEC:'
+      - 'SHELL:'
+      - 'PTY'
+      - 'TCP:'
+      - 'SSL:'
+  condition: selection
+falsepositives:
+  - Network debugging and tunneling by administrators
+level: medium

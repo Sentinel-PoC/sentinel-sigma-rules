@@ -1,0 +1,30 @@
+title: Suspicious Chmod to Add Execute Permission
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000043
+status: test
+description: Detects chmod being used to add execute permissions to files in /tmp, /dev/shm, or other suspicious locations
+references:
+  - https://attack.mitre.org/techniques/T1222/002/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.defense_evasion
+  - attack.t1222.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '/chmod'
+    CommandLine|contains:
+      - '+x '
+      - '777 '
+      - '755 '
+    CommandLine|contains:
+      - '/tmp/'
+      - '/dev/shm/'
+      - '/var/tmp/'
+      - '/dev/mqueue/'
+  condition: selection
+falsepositives:
+  - Legitimate script installations
+level: medium

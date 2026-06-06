@@ -1,0 +1,32 @@
+title: PowerShell Download Cradle
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000022
+status: test
+description: Detects PowerShell download cradle patterns used to download and execute payloads in memory
+references:
+  - https://attack.mitre.org/techniques/T1105/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.command_and_control
+  - attack.t1105
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+    CommandLine|contains:
+      - 'DownloadString'
+      - 'DownloadFile'
+      - 'Net.WebClient'
+      - 'Invoke-WebRequest'
+      - 'IEX '
+      - 'Invoke-Expression'
+      - 'WebRequest'
+      - 'Start-BitsTransfer'
+  condition: selection
+falsepositives:
+  - Legitimate software installation and update scripts
+level: high

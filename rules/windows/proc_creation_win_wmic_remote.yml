@@ -1,0 +1,25 @@
+title: WMIC Remote Command Execution
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000025
+status: test
+description: Detects WMIC being used for remote code execution — lateral movement indicator
+references:
+  - https://attack.mitre.org/techniques/T1047/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.execution
+  - attack.lateral_movement
+  - attack.t1047
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\wmic.exe'
+    CommandLine|contains:
+      - '/node:'
+      - 'process call create'
+  condition: selection
+falsepositives:
+  - Legitimate remote management operations
+level: high

@@ -1,0 +1,88 @@
+# Sigma field → Wazuh field mappings
+# Used by sigma2wazuh.py for field name translation.
+# Structure: logsource_key → field_map
+# logsource_key is "{product}/{category}" or "{product}/{service}"
+#
+# Reference:
+#   Wazuh decoder fields: https://documentation.wazuh.com/current/user-manual/ruleset/ruleset-xml-syntax/decoders.html
+#   Wazuh rule fields: https://documentation.wazuh.com/current/user-manual/ruleset/ruleset-xml-syntax/rules.html
+
+# Windows process creation (Sysmon EventID 1 or Security 4688)
+windows/process_creation:
+  EventID: "win.system.eventID"
+  Image: "win.eventdata.image"
+  OriginalFileName: "win.eventdata.originalFileName"
+  CommandLine: "win.eventdata.commandLine"
+  ParentImage: "win.eventdata.parentImage"
+  ParentCommandLine: "win.eventdata.parentCommandLine"
+  User: "win.eventdata.user"
+  NewProcessName: "win.eventdata.newProcessName"
+  ProcessId: "win.system.processID"
+  SubjectUserName: "win.eventdata.subjectUserName"
+  SubjectUserSid: "win.eventdata.subjectUserSid"
+  LogonType: "win.eventdata.logonType"
+  AuthenticationPackageName: "win.eventdata.authenticationPackageName"
+  LogonProcessName: "win.eventdata.logonProcessName"
+  PrivilegeList: "win.eventdata.privilegeList"
+
+# Windows security log
+windows/security:
+  EventID: "win.system.eventID"
+  SubjectUserName: "win.eventdata.subjectUserName"
+  SubjectUserSid: "win.eventdata.subjectUserSid"
+  TargetUserName: "win.eventdata.targetUserName"
+  LogonType: "win.eventdata.logonType"
+  AuthenticationPackageName: "win.eventdata.authenticationPackageName"
+  LogonProcessName: "win.eventdata.logonProcessName"
+  PrivilegeList: "win.eventdata.privilegeList"
+  IpAddress: "win.eventdata.ipAddress"
+
+# Windows network connection (Sysmon EventID 3)
+windows/network_connection:
+  EventID: "win.system.eventID"
+  Image: "win.eventdata.image"
+  DestinationIp: "win.eventdata.destinationIp"
+  DestinationPort: "win.eventdata.destinationPort"
+  SourceIp: "win.eventdata.sourceIp"
+
+# Windows file creation (Sysmon EventID 11)
+windows/file_event:
+  EventID: "win.system.eventID"
+  Image: "win.eventdata.image"
+  TargetFilename: "win.eventdata.targetFilename"
+
+# Linux process creation (auditd)
+linux/process_creation:
+  Image: "audit.exe"
+  CommandLine: "audit.command"
+  ParentImage: "audit.ppid"
+  User: "audit.auid"
+
+# Linux file events (syscheck)
+linux/file_event:
+  TargetFilename: "syscheck.path"
+
+# Linux auth log
+linux/auth:
+  CommandLine: "data.log"
+
+# Web server (nginx/apache)
+nginx/webserver:
+  cs-method: "data.protocol"
+  cs-uri-stem: "data.url"
+  cs-uri-query: "data.url"
+  cs-user-agent: "data.browser"
+  sc-status: "data.srcip"
+
+# DNS query
+dns-query/network_traffic:
+  query: "data.query"
+  answer: "data.answer"
+
+# Default fallback (when logsource has no mapping)
+_default:
+  EventID: "data.eventID"
+  CommandLine: "data.command"
+  Image: "data.program"
+  TargetFilename: "data.path"
+  User: "data.user"

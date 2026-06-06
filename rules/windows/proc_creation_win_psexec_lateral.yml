@@ -1,0 +1,30 @@
+title: PsExec Remote Execution
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000051
+status: test
+description: Detects PsExec usage for remote command execution — often used by attackers for lateral movement
+references:
+  - https://attack.mitre.org/techniques/T1569.002/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.lateral_movement
+  - attack.execution
+  - attack.t1569.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+      - '\psexec.exe'
+      - '\psexec64.exe'
+      - '\PsExec.exe'
+  psexec_indicators:
+    CommandLine|contains:
+      - '\\\\'
+      - '/accepteula'
+      - '-accepteula'
+  condition: selection or psexec_indicators
+falsepositives:
+  - Legitimate IT remote management using PsExec
+level: high

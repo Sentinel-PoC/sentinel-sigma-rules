@@ -1,0 +1,33 @@
+title: System Log Deletion or Truncation
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000018
+status: test
+description: Detects deletion or truncation of system log files — common anti-forensic activity
+references:
+  - https://attack.mitre.org/techniques/T1070/002/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.defense_evasion
+  - attack.t1070.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  delete_logs:
+    CommandLine|contains:
+      - 'rm /var/log/'
+      - 'rm -rf /var/log/'
+      - 'rm -f /var/log/'
+  truncate_logs:
+    CommandLine|contains:
+      - '> /var/log/'
+      - 'truncate -s 0 /var/log/'
+      - 'cat /dev/null > /var/log/'
+  wazuh_logs:
+    CommandLine|contains:
+      - '/var/ossec/logs/'
+      - '/var/ossec/queue/'
+  condition: delete_logs or truncate_logs or wazuh_logs
+falsepositives:
+  - Log rotation scripts
+level: high

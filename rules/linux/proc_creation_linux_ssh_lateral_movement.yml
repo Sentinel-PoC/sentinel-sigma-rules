@@ -1,0 +1,30 @@
+title: SSH Lateral Movement Using Stolen Keys
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000047
+status: test
+description: Detects SSH being used with unusual key paths — potential indicator of stolen key lateral movement
+references:
+  - https://attack.mitre.org/techniques/T1021.004/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.lateral_movement
+  - attack.t1021.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  ssh_unusual_key:
+    Image|endswith: '/ssh'
+    CommandLine|contains:
+      - '-i /tmp/'
+      - '-i /dev/shm/'
+      - '-i /var/tmp/'
+  ssh_unusual_opts:
+    Image|endswith: '/ssh'
+    CommandLine|contains:
+      - 'StrictHostKeyChecking=no'
+      - 'UserKnownHostsFile=/dev/null'
+  condition: ssh_unusual_key or ssh_unusual_opts
+falsepositives:
+  - Automation and CI/CD systems using temporary key files
+level: high

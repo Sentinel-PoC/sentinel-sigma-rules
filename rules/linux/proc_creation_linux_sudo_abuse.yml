@@ -1,0 +1,29 @@
+title: Sudo Execution Abuse on Linux
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000001
+status: test
+description: Detects suspicious sudo invocations that may indicate privilege escalation attempts
+references:
+  - https://attack.mitre.org/techniques/T1548/003/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+modified: 2026-05-12
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '/sudo'
+    CommandLine|contains:
+      - 'bash'
+      - 'sh -i'
+      - 'python'
+      - 'perl'
+      - 'nc '
+      - 'ncat'
+  condition: selection
+falsepositives:
+  - Legitimate administrative use of sudo with scripting languages
+level: high

@@ -1,0 +1,40 @@
+title: Reverse Shell Indicators on Linux
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000003
+status: test
+description: Detects common reverse shell patterns using bash, python, perl, or netcat
+references:
+  - https://attack.mitre.org/techniques/T1059/004/
+  - https://gtfobins.github.io/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.execution
+  - attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  bash_redirection:
+    CommandLine|contains:
+      - 'bash -i >& /dev/tcp/'
+      - 'bash -c "bash -i'
+      - '/dev/tcp/'
+      - 'exec /bin/bash'
+  python_socket:
+    CommandLine|contains:
+      - 'import socket'
+      - 'os.dup2'
+      - 'socket.connect'
+  netcat_exec:
+    CommandLine|contains:
+      - 'nc -e /bin'
+      - 'ncat -e /bin'
+      - 'nc.traditional'
+  perl_socket:
+    CommandLine|contains:
+      - 'use Socket;'
+      - 'perl -e'
+  condition: bash_redirection or python_socket or netcat_exec or perl_socket
+falsepositives:
+  - Security testing and penetration testing activities
+level: critical

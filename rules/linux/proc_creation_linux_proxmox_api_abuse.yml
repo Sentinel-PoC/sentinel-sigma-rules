@@ -1,0 +1,33 @@
+title: Suspicious Proxmox API Access Attempt
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000044
+status: test
+description: Detects suspicious curl/wget commands targeting Proxmox API endpoints from non-management systems
+references:
+  - https://attack.mitre.org/techniques/T1078/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.initial_access
+  - attack.t1078
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  proxmox_api:
+    CommandLine|contains|all:
+      - '8006'
+      - 'api2'
+  proxmox_direct:
+    CommandLine|contains:
+      - 'proxmox'
+      - 'pveam'
+      - 'pvesh'
+      - 'qm '
+    CommandLine|contains:
+      - 'ticket'
+      - 'password'
+      - 'token'
+  condition: proxmox_api or proxmox_direct
+falsepositives:
+  - Legitimate Proxmox management operations
+level: medium

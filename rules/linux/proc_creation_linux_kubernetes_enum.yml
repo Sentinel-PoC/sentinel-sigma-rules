@@ -1,0 +1,34 @@
+title: Kubernetes/OpenShift Cluster Enumeration
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000046
+status: test
+description: Detects kubectl/oc commands used for cluster enumeration and potential lateral movement
+references:
+  - https://attack.mitre.org/techniques/T1613/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.discovery
+  - attack.t1613
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  enum_commands:
+    Image|endswith:
+      - '/kubectl'
+      - '/oc'
+    CommandLine|contains:
+      - 'get secrets'
+      - 'get serviceaccounts'
+      - 'describe secrets'
+      - 'exec -it'
+      - '--all-namespaces'
+      - 'get pods --all'
+  token_access:
+    CommandLine|contains:
+      - '/var/run/secrets/kubernetes.io'
+      - 'serviceaccount/token'
+  condition: enum_commands or token_access
+falsepositives:
+  - Legitimate cluster administration
+level: medium

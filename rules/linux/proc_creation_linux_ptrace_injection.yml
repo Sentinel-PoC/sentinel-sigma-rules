@@ -1,0 +1,28 @@
+title: Process Injection via ptrace
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000049
+status: test
+description: Detects ptrace being called to attach to processes — used for process injection
+references:
+  - https://attack.mitre.org/techniques/T1055.008/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.defense_evasion
+  - attack.privilege_escalation
+  - attack.t1055.008
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  strace_attach:
+    Image|endswith: '/strace'
+    CommandLine|contains: '-p '
+  gdb_attach:
+    Image|endswith: '/gdb'
+    CommandLine|contains:
+      - 'attach'
+      - '--pid'
+  condition: strace_attach or gdb_attach
+falsepositives:
+  - Legitimate debugging by developers
+level: medium

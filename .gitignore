@@ -1,0 +1,10 @@
+compiled/*.xml
+compiled/*.json
+compiled/*.csv
+!compiled/.gitkeep
+*.pyc
+__pycache__/
+.venv/
+*.egg-info/
+dist/
+build/

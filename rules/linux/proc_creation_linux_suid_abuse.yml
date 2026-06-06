@@ -1,0 +1,41 @@
+title: SUID Binary Abuse for Privilege Escalation
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000006
+status: test
+description: Detects abuse of SUID binaries to escalate privileges (GTFObins patterns)
+references:
+  - https://gtfobins.github.io/
+  - https://attack.mitre.org/techniques/T1548/001/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  find_suid:
+    CommandLine|contains:
+      - 'find / -perm -u=s'
+      - 'find / -perm -4000'
+      - 'find . -perm /4000'
+      - 'find / -type f -perm'
+  known_suid_abuse:
+    Image|endswith:
+      - '/find'
+      - '/vim'
+      - '/vi'
+      - '/nmap'
+      - '/env'
+      - '/less'
+      - '/more'
+    CommandLine|contains:
+      - '-exec /bin/bash'
+      - '-exec bash'
+      - '-exec sh'
+      - 'os.execute'
+      - '!/bin/bash'
+  condition: find_suid or known_suid_abuse
+falsepositives:
+  - Security auditing scripts and vulnerability scanners
+level: high

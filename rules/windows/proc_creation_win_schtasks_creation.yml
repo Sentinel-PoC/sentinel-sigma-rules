@@ -1,0 +1,26 @@
+title: Scheduled Task Creation via schtasks
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000026
+status: test
+description: Detects scheduled task creation via schtasks.exe — common persistence mechanism
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.persistence
+  - attack.t1053.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: '/create'
+  filter_system:
+    ParentImage|endswith:
+      - '\services.exe'
+      - '\msiexec.exe'
+  condition: selection and not filter_system
+falsepositives:
+  - Legitimate software installation creating scheduled tasks
+level: medium

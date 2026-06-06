@@ -1,0 +1,23 @@
+title: SSH Authorized Keys Modification
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000009
+status: test
+description: Detects modifications to SSH authorized_keys files which may indicate persistence backdoor
+references:
+  - https://attack.mitre.org/techniques/T1098/004/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.persistence
+  - attack.t1098.004
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    TargetFilename|contains:
+      - '/.ssh/authorized_keys'
+      - '/.ssh/authorized_keys2'
+  condition: selection
+falsepositives:
+  - Legitimate key provisioning by configuration management tools
+level: medium

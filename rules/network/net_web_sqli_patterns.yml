@@ -1,0 +1,32 @@
+title: SQL Injection Attack Patterns in Web Logs
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000039
+status: test
+description: Detects common SQL injection patterns in web server access logs
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  product: nginx
+  category: webserver
+detection:
+  selection:
+    cs-uri-query|contains:
+      - "' OR '"
+      - "1=1"
+      - "UNION SELECT"
+      - "UNION ALL SELECT"
+      - "--"
+      - "exec xp_"
+      - "exec sp_"
+      - "waitfor delay"
+      - "sleep("
+      - "benchmark("
+      - "0x414141"
+  condition: selection
+falsepositives:
+  - Security scanners and penetration testing
+level: medium

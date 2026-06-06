@@ -1,0 +1,30 @@
+title: Netcat Bind Shell Listener
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000012
+status: test
+description: Detects netcat being used as a bind shell listener which could indicate malicious backdoor
+references:
+  - https://attack.mitre.org/techniques/T1059/004/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.execution
+  - attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+      - '/nc'
+      - '/ncat'
+      - '/netcat'
+    CommandLine|contains:
+      - '-l '
+      - '-lp'
+      - '-lvp'
+      - '-lvnp'
+      - '--listen'
+  condition: selection
+falsepositives:
+  - Legitimate use of netcat for port testing
+level: high

@@ -1,0 +1,39 @@
+title: Shell Spawned by Web Service Process
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000002
+status: test
+description: Detects shell spawned from a web server or application process — strong indicator of web shell or RCE exploit
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.persistence
+  - attack.t1505.003
+  - attack.execution
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  web_parents:
+    ParentImage|contains:
+      - '/nginx'
+      - '/apache2'
+      - '/httpd'
+      - '/php-fpm'
+      - '/gunicorn'
+      - '/uwsgi'
+      - '/node'
+      - '/python'
+      - '/java'
+      - '/tomcat'
+  shell_spawn:
+    Image|endswith:
+      - '/bash'
+      - '/sh'
+      - '/zsh'
+      - '/dash'
+      - '/ksh'
+  condition: web_parents and shell_spawn
+falsepositives:
+  - Some application servers legitimately spawn shells for tasks
+level: high

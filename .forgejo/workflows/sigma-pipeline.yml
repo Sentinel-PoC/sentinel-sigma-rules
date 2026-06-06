@@ -1,0 +1,142 @@
+---
+# SIGMA detection rule CI pipeline — OPS-574
+# Runs on every PR and push to main.
+#
+# Jobs:
+#   lint         — sigma-cli check: validate SIGMA YAML syntax
+#   compile      — sigma2wazuh.py dry-run: fail if conversion errors
+#   deploy       — deploy compiled rules to Wazuh (main branch only)
+#
+# Runner: iac (Forgejo runner on iac-control 192.168.12.210)
+# pySigma/sigma-cli installed in venv at /opt/sigma-venv (or via pip install below)
+
+name: SIGMA Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  lint:
+    name: SIGMA Rule Lint
+    runs-on: iac
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install sigma-cli
+        run: |
+          python3 -m pip install --user --quiet --break-system-packages \
+            pySigma==1.3.3 \
+            sigma-cli==3.0.2 \
+            pySigma-pipeline-windows==2.0.0 \
+            pySigma-pipeline-sysmon==2.0.0 \
+            PyYAML>=6.0
+          echo "sigma-cli installed"
+          ~/.local/bin/sigma --version || python3 -m sigma --version || true
+
+      - name: Lint SIGMA rules (sigma check)
+        run: |
+          echo "=== Running sigma check on all rules ==="
+          # sigma-cli is installed to ~/.local/bin by pip --user; not python3 -m sigma
+          SIGMA_BIN=~/.local/bin/sigma
+          ERRORS=0
+          for f in $(find rules/ -name "*.yml" | sort); do
+            echo -n "  Checking $f ... "
+            if $SIGMA_BIN check "$f" 2>&1; then
+              echo "OK"
+            else
+              echo "FAIL"
+              ERRORS=$((ERRORS+1))
+            fi
+          done
+          echo ""
+          echo "Lint complete: $ERRORS error(s)"
+          exit $ERRORS
+
+      - name: Count rules
+        if: always()
+        run: |
+          TOTAL=$(find rules/ -name "*.yml" | wc -l)
+          echo "Total SIGMA rules: $TOTAL"
+          find rules/ -name "*.yml" | sort
+
+  compile:
+    name: Dry-run Compile to Wazuh XML
+    runs-on: iac
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --user --quiet --break-system-packages \
+            pySigma==1.3.3 \
+            PyYAML>=6.0 \
+            lxml>=4.9
+
+      - name: Run sigma2wazuh dry-run
+        run: |
+          echo "=== sigma2wazuh dry-run compilation ==="
+          python3 pipeline/sigma2wazuh.py rules/ \
+            --dry-run \
+            --mappings pipeline/field_mappings.yaml
+          echo "Dry-run complete — exit $?"
+
+      - name: Compile to XML (for artifact)
+        run: |
+          mkdir -p compiled
+          python3 pipeline/sigma2wazuh.py rules/ \
+            --output compiled/sigma_rules.xml \
+            --mappings pipeline/field_mappings.yaml
+          echo "Compiled rules:"
+          wc -l compiled/sigma_rules.xml
+          grep -c '<rule ' compiled/sigma_rules.xml || echo "0 rules in XML"
+
+      - uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: compiled-wazuh-rules
+          path: compiled/sigma_rules.xml
+
+  deploy:
+    name: Deploy to Wazuh Manager
+    runs-on: iac
+    needs: compile
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --user --quiet --break-system-packages \
+            pySigma==1.3.3 \
+            PyYAML>=6.0
+
+      - name: Compile final ruleset
+        run: |
+          mkdir -p compiled
+          python3 pipeline/sigma2wazuh.py rules/ \
+            --output compiled/sigma_rules.xml \
+            --mappings pipeline/field_mappings.yaml
+
+      - name: Deploy via Ansible
+        env:
+          ANSIBLE_HOST_KEY_CHECKING: "False"
+        run: |
+          echo "=== Deploying SIGMA-compiled Wazuh rules via Ansible ==="
+          # Clone sentinel-iac to get the deployment role
+          # Uses SSH key provisioned on iac runner
+          cd /tmp
+          if [ ! -d sentinel-iac ]; then
+            git clone "https://sentinel-worker:${FORGEJO_WORKER_TOKEN}@forgejo.208.haist.farm/sentinel-admin/sentinel-iac.git" sentinel-iac 2>/dev/null || \
+              git clone "https://forgejo.208.haist.farm/sentinel-admin/sentinel-iac.git" sentinel-iac
+          fi
+          cd sentinel-iac
+          git pull
+          ansible-playbook ansible/playbooks/sigma-deploy.yml \
+            -i ansible/inventory \
+            -e "sigma_compiled_src=${GITHUB_WORKSPACE}/compiled/sigma_rules.xml" \
+            --diff
+        continue-on-error: true  # Don't break CI if Ansible deploy fails; alert separately

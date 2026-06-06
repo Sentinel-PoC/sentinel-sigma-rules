@@ -1,0 +1,43 @@
+title: Wget or Curl Download and Execute
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000005
+status: test
+description: Detects download-and-execute patterns using wget or curl piped to shell interpreters
+references:
+  - https://attack.mitre.org/techniques/T1105/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.command_and_control
+  - attack.t1105
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  wget_pipe:
+    CommandLine|contains:
+      - 'wget -O- '
+      - 'wget -qO- '
+      - 'wget -q -O-'
+      - 'wget --quiet -O-'
+  curl_pipe:
+    CommandLine|contains:
+      - 'curl -s '
+      - 'curl --silent'
+      - 'curl -fsSL'
+      - 'curl -L '
+    CommandLine|contains:
+      - '| bash'
+      - '| sh'
+      - '| python'
+  pipe_to_shell:
+    CommandLine|contains:
+      - '| bash'
+      - '| sh'
+      - '| python'
+    CommandLine|contains:
+      - 'wget '
+      - 'curl '
+  condition: wget_pipe or (curl_pipe and pipe_to_shell)
+falsepositives:
+  - Legitimate installer scripts (e.g. nvm, docker, brew)
+level: high

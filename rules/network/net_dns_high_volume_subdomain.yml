@@ -1,0 +1,26 @@
+title: High Volume DNS Subdomains (DNS Exfiltration Pattern)
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000040
+status: test
+description: Detects DNS queries to high volumes of unique subdomains of a single domain — DNS exfiltration pattern
+references:
+  - https://attack.mitre.org/techniques/T1048.003/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.exfiltration
+  - attack.t1048.003
+logsource:
+  product: dns-query
+  category: network_traffic
+detection:
+  selection:
+    query|contains:
+      - '.dnscat'
+      - '.iodine'
+      - '.dns2tcp'
+  long_subdomain:
+    query|re: '^[a-zA-Z0-9]{32,}\..*$'
+  condition: selection or long_subdomain
+falsepositives:
+  - Legitimate CDN and cloud service DNS queries
+level: medium

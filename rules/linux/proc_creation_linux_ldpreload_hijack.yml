@@ -1,0 +1,28 @@
+title: LD_PRELOAD Hijacking
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000020
+status: test
+description: Detects LD_PRELOAD environment variable usage for library injection
+references:
+  - https://attack.mitre.org/techniques/T1574/006/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1574.006
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains:
+      - 'LD_PRELOAD='
+      - 'LD_LIBRARY_PATH='
+  filter_legitimate:
+    CommandLine|contains:
+      - '/usr/lib/'
+      - '/usr/local/lib/'
+  condition: selection and not filter_legitimate
+falsepositives:
+  - Development environments and debugging
+level: high

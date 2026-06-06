@@ -1,0 +1,41 @@
+title: Direct Password or Shadow File Manipulation
+id: 3e3c4ca1-ef3e-4a6e-b1a2-000000000014
+status: test
+description: Detects direct modification of /etc/passwd or /etc/shadow which may indicate account manipulation
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+author: sentinel-sigma-rules (OPS-574)
+date: 2026-05-12
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  openssl_passwd:
+    Image|endswith: '/openssl'
+    CommandLine|contains: 'passwd'
+  direct_edit:
+    CommandLine|contains:
+      - '/etc/passwd'
+      - '/etc/shadow'
+    Image|endswith:
+      - '/vi'
+      - '/vim'
+      - '/nano'
+      - '/echo'
+      - '/tee'
+      - '/sed'
+  useradd_no_home:
+    Image|endswith:
+      - '/useradd'
+      - '/adduser'
+    CommandLine|contains:
+      - '-M '
+      - '--no-create-home'
+      - '-s /bin/bash'
+  condition: openssl_passwd or direct_edit or useradd_no_home
+falsepositives:
+  - Legitimate user management by administrators
+level: high
